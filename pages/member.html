@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一般會員專區</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/jquery-ui.min.css">
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/bootstrap-responsive.min.css">
+    <script src="../js/jquery.min.js"></script>
+    <script src="../js/jquery-ui.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
+    <script src="../js/ng.js"></script>
+    <script src="../js/app.js"></script>
+</head>
+
+<body ng-app="myApp" ng-controller="myCtrl" ng-init="get_todos();">
+    <div class="navbar navbar-inverse">
+        <div class="navbar-inner">
+            <ul class="nav">
+                <li><a class="brand" href="./index.html">首頁</a></li>
+                <li><a ng-if="infos.name">{{ infos.name }}</a></li>
+                <li><a ng-click="logout()">登出</a></li>
+            </ul>
+        </div>
+    </div>
+    <div id="insert_todo" class="modal hide fade">
+        <div class="modal-header">
+            <h3>新增工作</h3>
+        </div>
+        <div class="modal-body">
+            <table>
+                <tr class="form-inline">
+                    <td>
+                        <div>工作名稱</div>
+                        <input type="text" placeholder="工作名稱" ng-model="new_todo.name">
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>處理情形</div>
+                        <select ng-model="new_todo.state">
+                            <option disabled selected></option>
+                            <option value="0">未處理</option>
+                            <option value="1">處理中</option>
+                            <option value="2">已完成</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>優先情形</div>
+                        <select ng-model="new_todo.priority">
+                            <option disabled selected></option>
+                            <option value="0">普通件</option>
+                            <option value="1">速件</option>
+                            <option value="2">最速件</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>開始時間</div>
+                        <select ng-model="new_todo.start">
+                            <option disabled selected></option>
+                            <option ng-repeat="i in [].constructor(25) track by $index" ng-value="$index">{{ ("0" +
+                                $index).slice(-2) }}</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>結束時間</div>
+                        <select ng-model="new_todo.end">
+                            <option disabled selected></option>
+                            <option ng-repeat="i in [].constructor(25) track by $index" ng-value="$index">{{ ("0" +
+                                $index).slice(-2) }}</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>工作內容</div>
+                        <textarea ng-model="new_todo.content"></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" ng-click="insert_todo()">新增</button>
+            <button class="btn btn-warning" ng-click="modal('insert_todo', 'hide')">取消</button>
+        </div>
+    </div>
+    <div id="update_todo" class="modal hide fade">
+        <div class="modal-header">
+            <h3>修改工作</h3>
+        </div>
+        <div class="modal-body">
+            <table>
+                <tr class="form-inline">
+                    <td>
+                        <div>工作名稱</div>
+                        <input type="text" placeholder="工作名稱" ng-model="cur_todo.name">
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>處理情形</div>
+                        <select ng-model="cur_todo.state">
+                            <option disabled selected></option>
+                            <option value="0">未處理</option>
+                            <option value="1">處理中</option>
+                            <option value="2">已完成</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>優先情形</div>
+                        <select ng-model="cur_todo.priority">
+                            <option disabled selected></option>
+                            <option value="0">普通件</option>
+                            <option value="1">速件</option>
+                            <option value="2">最速件</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>開始時間</div>
+                        <select ng-model="cur_todo.start">
+                            <option disabled selected></option>
+                            <option ng-repeat="i in [].constructor(25) track by $index" ng-value="$index">{{ ("0" +
+                                $index).slice(-2) }}</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>結束時間</div>
+                        <select ng-model="cur_todo.end">
+                            <option disabled selected></option>
+                            <option ng-repeat="i in [].constructor(25) track by $index" ng-value="$index">{{ ("0" +
+                                $index).slice(-2) }}</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr class="form-inline">
+                    <td>
+                        <div>工作內容</div>
+                        <textarea ng-model="cur_todo.content"></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-success" ng-click="update_todo()">修改</button>
+            <button class="btn btn-warning" ng-click="modal('update_todo', 'hide')">取消</button>
+        </div>
+    </div>
+    <div id="delete_todo" class="modal hide fade">
+        <div class="modal-header">
+            <h3>刪除工作</h3>
+        </div>
+        <div class="modal-body">
+            <h3>確認刪除{{ cur_todo.name }}?</h3>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-danger" ng-click="delete_todo()">刪除</button>
+            <button class="btn btn-warning" ng-click="modal('delete_todo', 'hide')">取消</button>
+        </div>
+    </div>
+    <div class="page-header center">
+        <h1 class="text-info">TODO<small>工作管理系統</small></h1>
+    </div>
+    <ul class="nav nav-tabs">
+        <li class="dropdown">
+            <a class="dropdown-toggle" data-toggle="dropdown">排序
+                <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+                <li class="dropdown-submenu">
+                    <a>開始時間</a>
+                    <ul class="dropdown-menu">
+                        <li><a ng-click="order_todos('start', 'ASC')">升冪</a></li>
+                        <li><a ng-click="order_todos('start', 'DESC')">降冪</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown-submenu">
+                    <a>處理情形</a>
+                    <ul class="dropdown-menu">
+                        <li><a ng-click="order_todos('state', 'ASC')">升冪</a></li>
+                        <li><a ng-click="order_todos('state', 'DESC')">降冪</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown-submenu">
+                    <a>優先情形</a>
+                    <ul class="dropdown-menu">
+                        <li><a ng-click="order_todos('priority', 'ASC')">升冪</a></li>
+                        <li><a ng-click="order_todos('priority', 'DESC')">降冪</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        <li class="dropdown">
+            <a class="dropdown-toggle" data-toggle="dropdown">檢視
+                <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+                <li class="dropdown-submenu">
+                    <a>處理情形</a>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-submenu">
+                            <a>未處理</a>
+                            <ul class="dropdown-menu">
+                                <li><a ng-click="search_todos('state', 0, 'ASC')">升冪</a></li>
+                                <li><a ng-click="search_todos('state', 0, 'DESC')">降冪</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown-submenu">
+                            <a>處理中</a>
+                            <ul class="dropdown-menu">
+                                <li><a ng-click="search_todos('state', 1, 'ASC')">升冪</a></li>
+                                <li><a ng-click="search_todos('state', 1, 'DESC')">降冪</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown-submenu">
+                            <a>已完成</a>
+                            <ul class="dropdown-menu">
+                                <li><a ng-click="search_todos('state', 2, 'ASC')">升冪</a></li>
+                                <li><a ng-click="search_todos('state', 2, 'DESC')">降冪</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li class="dropdown-submenu">
+                    <a>優先情形</a>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-submenu">
+                            <a>普通件</a>
+                            <ul class="dropdown-menu">
+                                <li><a ng-click="search_todos('priority', 0, 'ASC')">升冪</a></li>
+                                <li><a ng-click="search_todos('priority', 0, 'DESC')">降冪</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown-submenu">
+                            <a>速件</a>
+                            <ul class="dropdown-menu">
+                                <li><a ng-click="search_todos('priority', 1, 'ASC')">升冪</a></li>
+                                <li><a ng-click="search_todos('priority', 1, 'DESC')">降冪</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown-submenu">
+                            <a>最速件</a>
+                            <ul class="dropdown-menu">
+                                <li><a ng-click="search_todos('priority', 2, 'ASC')">升冪</a></li>
+                                <li><a ng-click="search_todos('priority', 2, 'DESC')">降冪</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <table class="table table-striped">
+        <tr class="form-inline">
+            <td>工作名稱</td>
+            <td>處理情形</td>
+            <td>優先情形</td>
+            <td>開始時間</td>
+            <td>結束時間</td>
+            <td>工作內容</td>
+        </tr>
+        <tr class="form-inline" ng-repeat="todo in todos">
+            <td>{{ todo.name }}</td>
+            <td>{{ todo.c_state }}</td>
+            <td>{{ todo.c_priority }}</td>
+            <td>{{ ("0" + todo.start).slice(-2) }}</td>
+            <td>{{ ("0" + todo.end).slice(-2) }}</td>
+            <td>{{ todo.content }}</td>
+        </tr>
+    </table>
+    <div class="center form-inline">
+        <h3>選擇日期</h3>
+        <input type="date" ng-model="date" ng-change="get_todos()">
+    </div>
+    <div class="todos">
+        <div class="col1">
+            <div class="title bar">
+                時間
+            </div>
+            <div class="bar" ng-repeat="i in [].constructor(12) track by $index">
+                {{ ("0" + $index * 2).slice(-2) }} - {{ ("0" + ($index * 2 + 2)).slice(-2) }}
+            </div>
+        </div>
+        <div class="col2">
+            <div class="title bar">
+                工作項目
+            </div>
+            <div class="bar" ng-repeat="i in [].constructor(12) track by $index">
+                <div class="hour" ng-repeat="j in [].constructor(2) track by $index"
+                    ng-init="time = $parent.$index * 2 + $index" ng-model="time" tododrop>
+                    <div class="todo" ng-repeat="todo in todos | filter: { start: time }: true" ng-model="todo"
+                        ng-style="{ height: 'calc(' + todo.dur + '*100% + 1px*'+ (todo.dur/3) + ')' }" tododrag
+                        ng-click="select_todo(todo)">
+                        <div>{{ ("0" + todo.start).slice(-2) }} - {{ ("0" + todo.end).slice(-2) }}</div>
+                        <div>{{ todo.name }}</div>
+                        <div>{{ todo.c_state }}</div>
+                        <div>{{ todo.c_priority }}</div>
+                        <div ng-if="todo.selected">
+                            <button type="button" class="btn btn-success"
+                                ng-click="modal('update_todo', 'show')">修改</button>
+                            <button type="button" class="btn btn-danger"
+                                ng-click="modal('delete_todo', 'show')">刪除</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

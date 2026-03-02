@@ -1,0 +1,68 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+.cha_drag {
+    width: 50px;
+    height: 50px;
+    float: left;
+    background-color: #ccc;
+}
+.cha_drop {
+    width: 50px;
+    height: 50px;
+    float: left;
+    background-color: #ccc;
+}
+.todos {
+    width: 80vw;
+    height: 80vh;
+    margin: 40px auto;
+}
+.title {
+    background-color: #5282bd;
+}
+.col1 {
+    float: left;
+    width: 80px;
+    height: 100%;
+    background-color: #c6d7ef;
+}
+.col2 {
+    float: left;
+    width: calc(100% - 80px);
+    height: 100%;
+    background-color: #fff;
+}
+.hour {
+    height: 50%;
+}
+.bar {
+    text-align: center;
+    margin: -1px;
+    height: calc(100% / 13 - 1px);
+    line-height: calc(80vh / 13 - 1px);
+    border: 1px solid;
+}
+.todo {
+    border: 1px solid;
+    margin: -1px 10px -1px -1px;
+    width: 120px;
+    user-select: none;
+    cursor: move;
+    float: left;
+    line-height: normal;
+    background-color: #ffffcc;
+    transition: 0.1s ease-in-out;
+}
+a {
+    cursor: pointer;
+}
+.navbar-inner {
+    border-radius: 0px !important;
+}
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
